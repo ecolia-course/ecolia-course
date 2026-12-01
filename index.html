@@ -319,13 +319,13 @@ h1 { color:#00ff88; font-size:22px; margin-bottom:4px; }
 
 <script>
 /* ═══════════ CONFIG ═══════════ */
-var CATALOGUE_URL     = 'https://ecolia-course.pages.dev/catalogue.json';
+var CATALOGUE_URL     = 'https://ecolia-course.github.io/catalogue.json';
 var CATALOGUE_H_URL   = 'https://ecolia-h.pages.dev/catalogue-h.json';
-var BASE_URL          = 'https://ecolia-course.pages.dev/';
+var BASE_URL          = 'https://ecolia-course.github.io/';
 var BASE_URL_H        = 'https://ecolia-h.pages.dev/';
-var PROMOS_URL        = 'https://ecolia-course.pages.dev/promos.json';
+var PROMOS_URL        = 'https://ecolia-course.github.io/promos.json';
 var PROMOS_CACHE      = 'ecolia-promos-v1';
-/* Autorisations : Cloudflare Pages. */
+/* Autorisations : Cloudflare Pages (H uniquement). */
 var AUTORISATIONS_URL          = 'https://ecolia-h.pages.dev/autorisations.json';
 var AUTORISATIONS_URL_FALLBACK = 'https://ecolia-h.pages.dev/autorisations.json';
 var AUTH_CACHE_KEY   = 'ecolia_auth_cache_v1';
@@ -1420,7 +1420,7 @@ chargerAutorisations(false).then(function () {
 <!-- ANNONCE OFFICIELLE -->
 <script>
 (function () {
-    var URL_ANNONCE = 'https://ecolia-course.pages.dev/annonce.json';
+    var URL_ANNONCE = 'https://ecolia-course.github.io/annonce.json';
     var PLATEFORME = 'pwa';
     var ETAT = 'ecolia_annonce_etat', CACHE = 'ecolia_annonce_cache';
     var OUVERTURES = [1, 3]; /* message 1 à la 1re ouverture, message 2 à la 3e */

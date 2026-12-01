@@ -3,15 +3,15 @@
   "actif": false,
   "messages": [
     {
-      "titre": "Nouvelle adresse",
-      "texte": "ECOLIA est maintenant sur ecolia-course.pages.dev.",
-      "lien": "https://ecolia-course.pages.dev/",
+      "titre": "Nouveauté",
+      "texte": "ECOLIA se met à jour. Retrouve les nouveautés dans l’application.",
+      "lien": "https://ecolia-course.github.io/",
       "bouton": "Ouvrir"
     },
     {
       "titre": "Rappel",
-      "texte": "Pense à utiliser la nouvelle adresse d'ECOLIA.",
-      "lien": "https://ecolia-course.pages.dev/",
+      "texte": "Rappel : pense à mettre ECOLIA à jour.",
+      "lien": "https://ecolia-course.github.io/",
       "bouton": "Ouvrir"
     }
   ]
