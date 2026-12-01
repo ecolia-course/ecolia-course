@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   SERVICE WORKER ECOLIA v2 — PWA uniquement (l'APK n'en a pas)
+   SERVICE WORKER ECOLIA v3 — PWA uniquement (l'APK n'en a pas)
    - UNE seule copie de chaque fichier (clé sans « ?v=… », index.html = « / »)
    - Pages, JS, CSS : « stale-while-revalidate » → s'ouvrent tout de suite depuis le cache ET se mettent à jour en arrière-plan
    - JSON (catalogue, promos) et téléchargements explicites (cache:'no-store') : réseau d'abord, cache seulement hors ligne
@@ -20,6 +20,9 @@ function cleanKey(u) {
   return new Request(url.origin + p);
 }
 
+// Réponse issue d'une redirection (Cloudflare : « x.html » → « x ») : recopiée, sinon le navigateur la refuse à l'ouverture
+const net = r => r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
+
 // ───────────── INSTALL : précache tolérant (un fichier absent ne bloque plus l'installation) ─────────────
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -27,7 +30,7 @@ self.addEventListener('install', event => {
     await Promise.all(SHELL_FILES.map(async f => {
       try {
         const u = new URL(f, self.registration.scope);
-        const r = await fetch(u.href, { cache: 'reload' });
+        const r = net(await fetch(u.href, { cache: 'reload' }));
         if (r.ok) await cache.put(cleanKey(u), r);
       } catch (_) { /* hors ligne ou fichier absent : on continue */ }
     }));
@@ -80,7 +83,7 @@ async function networkFirst(url) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 8000);               // réseau lent : on retombe sur le cache
   try {
-    const r = await fetch(url.href, { cache: 'no-store', credentials: 'same-origin', signal: ctl.signal });
+    const r = net(await fetch(url.href, { cache: 'no-store', credentials: 'same-origin', signal: ctl.signal }));
     clearTimeout(timer);
     if (r.ok) cache.put(key, r.clone());
     return r;
@@ -97,6 +100,7 @@ async function page(event, url) {
   const cached = await cache.match(key, { ignoreSearch: true });
   // 'no-cache' : revalide vraiment auprès du serveur (GitHub Pages garde sinon 10 minutes en cache HTTP)
   const refresh = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' })
+    .then(net)
     .then(r => { if (r.ok) { cache.put(key, r.clone()); } return r; })
     .catch(() => null);
   if (cached) {
@@ -120,7 +124,7 @@ async function media(req, url) {
   if (cached) return range ? partial(cached, range) : cached;
   if (range) return fetch(req).catch(() => new Response('', { status: 504 }));   // jamais de morceau en cache
   try {
-    const r = await fetch(req);
+    const r = net(await fetch(req));
     if (r.status === 200) cache.put(key, r.clone());
     return r;
   } catch (_) {

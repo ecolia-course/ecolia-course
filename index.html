@@ -319,19 +319,19 @@ h1 { color:#00ff88; font-size:22px; margin-bottom:4px; }
 
 <script>
 /* ═══════════ CONFIG ═══════════ */
-var CATALOGUE_URL     = 'https://ecolia-course.github.io/catalogue.json';
-var CATALOGUE_H_URL   = 'https://ecolia-course.github.io/ecolia-h/catalogue-h.json';
-var BASE_URL          = 'https://ecolia-course.github.io/';
-var BASE_URL_H        = 'https://ecolia-course.github.io/ecolia-h/';
-var PROMOS_URL        = 'https://ecolia-course.github.io/promos.json';
+var CATALOGUE_URL     = 'https://ecolia-course.pages.dev/catalogue.json';
+var CATALOGUE_H_URL   = 'https://ecolia-h.pages.dev/catalogue-h.json';
+var BASE_URL          = 'https://ecolia-course.pages.dev/';
+var BASE_URL_H        = 'https://ecolia-h.pages.dev/';
+var PROMOS_URL        = 'https://ecolia-course.pages.dev/promos.json';
 var PROMOS_CACHE      = 'ecolia-promos-v1';
-/* Autorisations : GitHub raw (garanti accessible même si Pages n'est pas activé). */
-var AUTORISATIONS_URL          = 'https://raw.githubusercontent.com/ecolia-course/ecolia-h/main/autorisations.json';
-var AUTORISATIONS_URL_FALLBACK = 'https://ecolia-course.github.io/ecolia-h/autorisations.json';
+/* Autorisations : Cloudflare Pages. */
+var AUTORISATIONS_URL          = 'https://ecolia-h.pages.dev/autorisations.json';
+var AUTORISATIONS_URL_FALLBACK = 'https://ecolia-h.pages.dev/autorisations.json';
 var AUTH_CACHE_KEY   = 'ecolia_auth_cache_v1';
 var AUTH_CACHE_TTL   = 6 * 60 * 60 * 1000; // 6 heures
 var APP_SOURCE       = 'ecolia';
-var PRESENTATION_H_URL = 'https://ecolia-course.github.io/ecolia-h/presentation.html';
+var PRESENTATION_H_URL = 'https://ecolia-h.pages.dev/presentation.html';
 /* Lien vers la page de présentation ECOLIA H (l'ID est transmis sans être affiché). */
 function urlPresentationH() {
     return PRESENTATION_H_URL + '?id=' + encodeURIComponent(getOrCreateID()) + '&src=pwa';
@@ -449,7 +449,7 @@ var HC = (function () {
    Chaque cours H est un fichier chiffré (.ecolia, format ECOLIA2) hébergé dans h-data/.
    Le fichier d'accès de l'ID (h-data/acces/<empreinte>.json) contient les clés, elles-mêmes chiffrées avec l'ID.
    Fichier d'accès supprimé ou date dépassée => plus de clé => le cours ne s'ouvre plus (téléchargé ou non). */
-var H_DATA_BASE = 'https://ecolia-course.github.io/ecolia-h/h-data/';
+var H_DATA_BASE = 'https://ecolia-h.pages.dev/h-data/';
 var HA_CACHE_KEY = 'ecolia_acces_v3';
 var HA_TTL = 60 * 60 * 1000;                 /* revérification de l'accès : 1 heure maximum */
 var HA_GRACE = 24 * 60 * 60 * 1000;          /* hors ligne : lecture autorisée 24 h après la dernière vérification */
@@ -1416,6 +1416,54 @@ chargerAutorisations(false).then(function () {
     var hOverlay = document.getElementById('coursHOverlay');
     if (hOverlay && hOverlay.style.display === 'block') majStatutH();
 });
+</script>
+<!-- ANNONCE OFFICIELLE -->
+<script>
+(function () {
+    var URL_ANNONCE = 'https://ecolia-course.pages.dev/annonce.json';
+    var PLATEFORME = 'pwa';
+    var ETAT = 'ecolia_annonce_etat', CACHE = 'ecolia_annonce_cache';
+    var OUVERTURES = [1, 3]; /* message 1 à la 1re ouverture, message 2 à la 3e */
+    function lire(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+    function ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+    function suivre(nom, p) { try { if (typeof gtag === 'function') gtag('event', nom, p); } catch (e) {} }
+    function montrer(a, n) {
+        var m = a.messages[n] || a.messages[0];
+        var infos = { annonce_id: String(a.id), numero: n + 1, plateforme: PLATEFORME };
+        function el(tag, css, txt) { var x = document.createElement(tag); x.style.cssText = css; if (txt) x.textContent = txt; return x; }
+        var d = el('div', 'position:relative;background:linear-gradient(135deg,#10251e,#161b22);border:1px solid #00ff88;border-radius:14px;padding:14px 44px 14px 16px;margin-bottom:12px');
+        d.appendChild(el('div', 'font-weight:bold;color:#00ff88;font-size:14px', '📢 ' + (m.titre || 'Annonce')));
+        d.appendChild(el('div', 'color:#e6f1ff;font-size:13px;line-height:1.6;margin-top:4px;white-space:pre-line', m.texte || ''));
+        if (/^https:\/\//i.test(m.lien || '')) {
+            var b = el('button', 'margin-top:10px;padding:8px 16px;border:none;border-radius:20px;background:#00ff88;color:#121212;font-weight:bold;cursor:pointer', m.bouton || 'Voir');
+            b.onclick = function () {
+                suivre('ecolia_annonce_clic', infos);
+                if (PLATEFORME === 'apk') location.href = m.lien; else window.open(m.lien, '_blank', 'noopener');
+            };
+            d.appendChild(b);
+        }
+        var f = el('button', 'position:absolute;top:8px;right:8px;width:30px;height:30px;border:none;border-radius:50%;background:transparent;color:#aab4c0;font-size:16px;cursor:pointer', '✕');
+        f.setAttribute('aria-label', 'Fermer');
+        f.onclick = function () { suivre('ecolia_annonce_fermee', infos); d.remove(); };
+        d.appendChild(f);
+        document.body.insertBefore(d, document.body.firstChild);
+        suivre('ecolia_annonce_vue', infos);
+    }
+    function traiter(a) {
+        if (!a || !a.actif || !a.id || !Array.isArray(a.messages) || !a.messages.length) return;
+        var e = lire(ETAT);
+        if (!e || e.id !== String(a.id)) e = { id: String(a.id), n: 0 };
+        if (e.n >= OUVERTURES[OUVERTURES.length - 1]) return;
+        e.n++;
+        if (!ecrire(ETAT, e)) return;
+        var rang = OUVERTURES.indexOf(e.n);
+        if (rang !== -1) montrer(a, rang);
+    }
+    fetch(URL_ANNONCE + '?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function (a) { ecrire(CACHE, a); traiter(a); })
+        .catch(function () { traiter(lire(CACHE)); });
+})();
 </script>
 </body>
 </html>

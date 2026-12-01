@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-a",
+  "actif": false,
+  "messages": [
+    {
+      "titre": "Nouvelle adresse",
+      "texte": "ECOLIA est maintenant sur ecolia-course.pages.dev.",
+      "lien": "https://ecolia-course.pages.dev/",
+      "bouton": "Ouvrir"
+    },
+    {
+      "titre": "Rappel",
+      "texte": "Pense à utiliser la nouvelle adresse d'ECOLIA.",
+      "lien": "https://ecolia-course.pages.dev/",
+      "bouton": "Ouvrir"
+    }
+  ]
+}
